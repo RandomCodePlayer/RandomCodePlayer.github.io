@@ -7,6 +7,28 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
+        :root {
+            --bg: #0f172a;
+            --sidebar: #111827;
+            --sidebar-border: #1f2937;
+            --card: #111827;
+            --text: #e2e8f0;
+            --secondary: #94a3b8;
+            --hover: #1e293b;
+            --primary: #2563eb;
+        }
+
+        body.light {
+            --bg: #f8fafc;
+            --sidebar: #ffffff;
+            --sidebar-border: #e2e8f0;
+            --card: #ffffff;
+            --text: #0f172a;
+            --secondary: #475569;
+            --hover: #f1f5f9;
+            --primary: #2563eb;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -17,116 +39,206 @@
             display: flex;
             height: 100vh;
             font-family: "Inter", sans-serif;
-            background: #0f172a;
-            color: #e2e8f0;
+            background: var(--bg);
+            color: var(--text);
+            transition: .2s;
         }
 
         .sidebar {
             width: 320px;
-            background: #111827;
-            border-right: 1px solid #1f2937;
+            background: var(--sidebar);
+            border-right: 1px solid var(--sidebar-border);
             padding: 24px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
         }
 
         .logo {
             display: flex;
             align-items: center;
             gap: 14px;
-            margin-bottom: 24px;
-            padding: 8px;
+            margin-bottom: 28px;
         }
 
         .logo img {
             width: 56px;
             height: 56px;
             border-radius: 14px;
-            object-fit: cover;
-            box-shadow: 0 8px 20px rgba(0,0,0,.25);
         }
 
         .logo h1 {
             font-size: 1.7rem;
             font-weight: 800;
-            color: white;
         }
 
-        .nav-btn {
+        .nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-btn,
+        .settings-btn {
             width: 100%;
-            border: none;
-            outline: none;
+            padding: 15px 18px;
             background: transparent;
-            color: #cbd5e1;
+            border: none;
+            border-radius: 14px;
+            text-align: left;
+            color: var(--text);
             font-size: 1rem;
             font-weight: 500;
-            text-align: left;
-            padding: 15px 18px;
-            border-radius: 14px;
             cursor: pointer;
-            transition: all .2s ease;
+            transition: .2s;
         }
 
-        .nav-btn:hover {
-            background: #1e293b;
-            color: white;
-            transform: translateX(4px);
+        .nav-btn:hover,
+        .settings-btn:hover {
+            background: var(--hover);
         }
 
         .nav-btn.active {
-            background: #2563eb;
+            background: var(--primary);
             color: white;
-            box-shadow: 0 8px 24px rgba(37, 99, 235, .3);
+        }
+
+        .bottom {
+            margin-top: auto;
         }
 
         .main-content {
             flex: 1;
             padding: 48px;
-            background: #0f172a;
         }
 
-        .welcome-card {
-            background: #111827;
-            border: 1px solid #1f2937;
-            border-radius: 24px;
-            padding: 32px;
-            max-width: 800px;
+        .main-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
         }
 
-        .welcome-card h2 {
-            font-size: 2rem;
-            margin-bottom: 12px;
-            color: white;
+        .main-content p {
+            color: var(--secondary);
+            font-size: 1.05rem;
         }
 
-        .welcome-card p {
-            font-size: 1rem;
-            line-height: 1.7;
-            color: #94a3b8;
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.45);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .settings-window {
+            width: 360px;
+            background: var(--card);
+            border: 1px solid var(--sidebar-border);
+            border-radius: 20px;
+            padding: 24px;
+        }
+
+        .settings-window h3 {
+            margin-bottom: 20px;
+        }
+
+        .theme-option {
+            width: 100%;
+            border: none;
+            background: var(--hover);
+            color: var(--text);
+            padding: 14px;
+            margin-top: 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: .95rem;
+        }
+
+        .theme-option:hover {
+            opacity: .85;
         }
     </style>
 </head>
 <body>
+
     <aside class="sidebar">
         <div class="logo">
-            <img src="https://tr.rbxcdn.com/180DAY-0557783f479987d85c4dafdc30269699/256/256/Image/Webp/noFilter" alt="Above">
+            <img src="https://tr.rbxcdn.com/180DAY-0557783f479987d85c4dafdc30269699/256/256/Image/Webp/noFilter">
             <h1>Above Wiki</h1>
         </div>
 
-        <button class="nav-btn active">🏠 Home</button>
-        <button class="nav-btn">📰 Updates</button>
-        <button class="nav-btn">👾 Mobs</button>
-        <button class="nav-btn">⚔️ Weapons</button>
+        <div class="nav">
+            <button class="nav-btn active">🏠 Home</button>
+            <button class="nav-btn">📰 Updates</button>
+            <button class="nav-btn">👾 Mobs</button>
+            <button class="nav-btn">⚔️ Weapons</button>
+            <button class="nav-btn">🎄 Christmas Event</button>
+        </div>
+
+        <div class="bottom">
+            <button class="settings-btn" onclick="openSettings()">⚙️ Settings</button>
+        </div>
     </aside>
 
     <main class="main-content">
-        <div class="welcome-card">
-            <h2>Welcome to Above Wiki</h2>
-            <p>
-                Explore detailed information about mobs, weapons, updates, and everything else related to Above.
-            </p>
-        </div>
+        <h2>Welcome to Above Wiki</h2>
+        <p>Explore mobs, weapons, events and updates from Above.</p>
     </main>
+
+    <div class="overlay" id="overlay">
+        <div class="settings-window">
+            <h3>Theme</h3>
+
+            <button class="theme-option" onclick="setTheme('auto')">
+                Auto
+            </button>
+
+            <button class="theme-option" onclick="setTheme('dark')">
+                Dark
+            </button>
+
+            <button class="theme-option" onclick="setTheme('light')">
+                Light
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const overlay = document.getElementById("overlay");
+
+        function openSettings() {
+            overlay.style.display = "flex";
+        }
+
+        overlay.addEventListener("click", e => {
+            if (e.target === overlay) {
+                overlay.style.display = "none";
+            }
+        });
+
+        function applyTheme(theme) {
+            document.body.classList.remove("light");
+
+            if (theme === "light") {
+                document.body.classList.add("light");
+            }
+
+            if (theme === "auto") {
+                if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+                    document.body.classList.add("light");
+                }
+            }
+        }
+
+        function setTheme(theme) {
+            localStorage.setItem("theme", theme);
+            applyTheme(theme);
+            overlay.style.display = "none";
+        }
+
+        applyTheme(localStorage.getItem("theme") || "auto");
+    </script>
+
 </body>
 </html>
