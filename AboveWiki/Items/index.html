@@ -105,8 +105,8 @@ body{
     width:100%;
     border:none;
     cursor:pointer;
-    text-align:left;
     font-family:inherit;
+    text-align:left;
 }
 
 .main-content{
@@ -115,10 +115,31 @@ body{
     padding:40px;
 }
 
+.items-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    margin-bottom:24px;
+    flex-wrap:wrap;
+}
+
 .items-title{
     font-size:2.8rem;
     font-weight:800;
-    margin-bottom:24px;
+}
+
+.search-box{
+    width:350px;
+    max-width:100%;
+    padding:14px 16px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:var(--hover);
+    color:var(--text);
+    font-family:inherit;
+    font-size:.95rem;
+    outline:none;
 }
 
 .table-wrapper{
@@ -139,8 +160,15 @@ body{
     padding:16px;
     text-align:left;
     font-weight:700;
+    cursor:pointer;
+    user-select:none;
     position:sticky;
     top:0;
+}
+
+.items-table th:hover{
+    background:var(--primary);
+    color:white;
 }
 
 .items-table td{
@@ -216,7 +244,6 @@ body{
 </aside>
 
 <main class="main-content" id="content">
-<div class="items-title">Items</div>
 <div class="loading">Loading items...</div>
 </main>
 
@@ -234,6 +261,11 @@ body{
 <script>
 const overlay=document.getElementById("overlay");
 const content=document.getElementById("content");
+
+let itemRows=[];
+let headers=[];
+let currentSortColumn=-1;
+let currentSortDirection="asc";
 
 function openSettings(){
     overlay.style.display="flex";
@@ -268,64 +300,164 @@ function setTheme(theme){
 applyTheme(localStorage.getItem("aboveWikiTheme") || "auto");
 
 async function loadItems(){
+
     try{
+
         const response=await fetch("https://raw.githubusercontent.com/RandomCodePlayer/aboveData/refs/heads/main/blocks.csv");
         const csv=await response.text();
 
-        const rows=csv.trim().split("\n");
+        const lines=csv.trim().split("\n");
 
-        if(rows.length===0){
-            content.innerHTML="<div class='items-title'>Items</div>No data found.";
-            return;
+        headers=lines[0].split(",");
+
+        itemRows=[];
+
+        for(let i=1;i<lines.length;i++){
+            itemRows.push(lines[i].split(","));
         }
 
-        const headers=rows[0].split(",");
+        renderTable(itemRows);
 
-        let html=`
-            <div class="items-title">Items</div>
-            <div class="table-wrapper">
-            <table class="items-table">
-            <thead>
-            <tr>
-        `;
+    }catch{
 
-        headers.forEach(header=>{
-            html+=`<th>${header.trim()}</th>`;
-        });
-
-        html+=`
-            </tr>
-            </thead>
-            <tbody>
-        `;
-
-        for(let i=1;i<rows.length;i++){
-
-            const cols=rows[i].split(",");
-
-            html+="<tr>";
-
-            cols.forEach(col=>{
-                html+=`<td>${col.trim()}</td>`;
-            });
-
-            html+="</tr>";
-        }
-
-        html+=`
-            </tbody>
-            </table>
-            </div>
-        `;
-
-        content.innerHTML=html;
-    }
-    catch{
         content.innerHTML=`
             <div class="items-title">Items</div>
             Failed to load item data.
         `;
+
     }
+}
+
+function renderTable(rows){
+
+    let html=`
+    <div class="items-header">
+        <div class="items-title">Items</div>
+
+        <input
+            class="search-box"
+            id="searchBox"
+            type="text"
+            placeholder="Search items..."
+        >
+    </div>
+
+    <div class="table-wrapper">
+        <table class="items-table">
+            <thead>
+                <tr>
+    `;
+
+    headers.forEach((header,index)=>{
+        let icon="";
+
+        if(currentSortColumn===index){
+            icon=currentSortDirection==="asc" ? " ▲" : " ▼";
+        }
+
+        html+=`<th onclick="sortTable(${index})">${header}${icon}</th>`;
+    });
+
+    html+=`
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+    `;
+
+    rows.forEach(row=>{
+
+        html+="<tr>";
+
+        row.forEach(cell=>{
+            html+=`<td>${cell.trim()}</td>`;
+        });
+
+        html+="</tr>";
+
+    });
+
+    html+=`
+            </tbody>
+        </table>
+    </div>
+    `;
+
+    content.innerHTML=html;
+
+    document.getElementById("searchBox").addEventListener("input",filterRows);
+}
+
+function filterRows(){
+
+    const search=document.getElementById("searchBox").value.toLowerCase();
+
+    document.querySelectorAll("#tableBody tr").forEach(row=>{
+
+        const text=row.textContent.toLowerCase();
+
+        if(text.includes(search)){
+            row.style.display="";
+        }else{
+            row.style.display="none";
+        }
+
+    });
+
+}
+
+function sortTable(column){
+
+    if(currentSortColumn===column){
+        currentSortDirection=currentSortDirection==="asc" ? "desc" : "asc";
+    }else{
+        currentSortColumn=column;
+        currentSortDirection="asc";
+    }
+
+    itemRows.sort((a,b)=>{
+
+        let valueA=(a[column]||"").trim();
+        let valueB=(b[column]||"").trim();
+
+        if(column===1){
+
+            valueA=parseFloat(valueA)||0;
+            valueB=parseFloat(valueB)||0;
+
+            return currentSortDirection==="asc"
+                ? valueA-valueB
+                : valueB-valueA;
+        }
+
+        if(column===4){
+
+            const aParts=valueA.split("/");
+            const bParts=valueB.split("/");
+
+            const aDate=new Date(
+                Number(aParts[2]),
+                Number(aParts[1])-1,
+                Number(aParts[0])
+            );
+
+            const bDate=new Date(
+                Number(bParts[2]),
+                Number(bParts[1])-1,
+                Number(bParts[0])
+            );
+
+            return currentSortDirection==="asc"
+                ? aDate-bDate
+                : bDate-aDate;
+        }
+
+        return currentSortDirection==="asc"
+            ? valueA.localeCompare(valueB)
+            : valueB.localeCompare(valueA);
+
+    });
+
+    renderTable(itemRows);
 }
 
 loadItems();
